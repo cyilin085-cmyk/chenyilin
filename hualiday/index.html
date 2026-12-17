@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hualiday · 画里（交互演示版）</title>
+  <link rel="icon" href="./favicon.svg">
+  <script src="./demo-mock.js"></script>
+  <script type="module" crossorigin src="./assets/index-CpgXr-kT.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bs0hxHjH.css">
+  <style>
+    .portfolio-demo-bar {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 99999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(28, 25, 23, 0.86);
+      color: #fafaf9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-size: 12px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+    .portfolio-demo-bar a,
+    .portfolio-demo-bar button {
+      color: #fafaf9;
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      transition: background 0.15s ease;
+    }
+    .portfolio-demo-bar a:hover,
+    .portfolio-demo-bar button:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .portfolio-demo-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div class="portfolio-demo-bar">
+    <span class="portfolio-demo-dot"></span>
+    <span style="opacity:.82">在线演示沙盒</span>
+    <span style="opacity:.3">|</span>
+    <button type="button" onclick="window.__HUALIDAY_RESET_DEMO__ && window.__HUALIDAY_RESET_DEMO__()">重置示例</button>
+    <span style="opacity:.3">|</span>
+    <a href="../index.html">← 返回作品集首页</a>
+  </div>
+</body>
+</html>

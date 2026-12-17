@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>运营中台 2.0｜C 端工具与 AI 产品全链路增长商业化工作台</title>
+  <link rel="icon" href="./favicon.svg">
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --paper: #ffffff;
+      --paper-soft: #faf9f6;
+      --sidebar: #161715;
+      --sidebar-hover: rgba(255, 255, 255, 0.08);
+      --sidebar-active: rgba(255, 255, 255, 0.14);
+      --ink: #171614;
+      --muted: #5a564e;
+      --subtle: #8b8579;
+      --line: rgba(23, 22, 20, 0.09);
+      --line-strong: rgba(23, 22, 20, 0.18);
+      --accent: #2c4a3e;
+      --accent-soft: #e6efe9;
+      --amber: #9a5b13;
+      --amber-soft: #fdf3e4;
+      --rose: #9b2c2c;
+      --rose-soft: #fdecec;
+      --blue: #1e4e79;
+      --blue-soft: #e8f1f8;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(23, 22, 20, 0.04);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 256px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar);
+      color: #f3f1ec;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #9ec5b5;
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .brand h1 {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: rgba(243, 241, 236, 0.62);
+      margin-top: 6px;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: rgba(243, 241, 236, 0.42);
+      padding: 0 10px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: rgba(243, 241, 236, 0.78);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-btn.active {
+      background: var(--sidebar-active);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .nav-btn .idx {
+      font-family: var(--mono);
+      font-size: 11px;
+      opacity: 0.55;
+      margin-right: 8px;
+    }
+
+    .nav-btn .pill {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.75);
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 10px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11.5px;
+      color: rgba(243, 241, 236, 0.58);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12.5px;
+      transition: background 0.16s ease;
+    }
+    .back-link:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Main */
+    .main {
+      padding: 28px 32px 64px;
+      max-width: 1240px;
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
+
+    .topbar h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .topbar p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tag-real, .tag-sim {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tag-real { background: var(--accent-soft); color: var(--accent); }
+    .tag-sim { background: var(--amber-soft); color: var(--amber); }
+
+    .sheet { display: none; flex-direction: column; gap: 20px; }
+    .sheet.active { display: flex; }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--subtle);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Funnel / Bar visual */
+    .bar-list { display: flex; flex-direction: column; gap: 12px; }
+    .bar-item { display: flex; flex-direction: column; gap: 5px; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+    .bar-meta strong { font-weight: 600; }
+    .bar-meta span { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+    .bar-track {
+      height: 10px;
+      background: #ece9e2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s ease;
+    }
+    .bar-fill.blue { background: var(--blue); }
+    .bar-fill.amber { background: #c27822; }
+    .bar-fill.rose { background: var(--rose); }
+    .bar-fill.slate { background: #52525b; }
+
+    /* Table */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      border: 1px solid var(--line-strong);
+      background: var(--paper-soft);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--subtle);
+      background: var(--paper-soft);
+      white-space: nowrap;
+    }
+    td.num { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .badge.green { background: var(--accent-soft); color: var(--accent); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .badge.rose { background: var(--rose-soft); color: var(--rose); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+    /* Callout */
+    .callout {
+      background: var(--paper-soft);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .callout strong { color: var(--ink); }
+
+    /* Sliders */
+    .slider-group { display: flex; flex-direction: column; gap: 14px; }
+    .slider-row { display: flex; flex-direction: column; gap: 6px; }
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .slider-row label span {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sim-output {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .sim-box {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .sim-box .lbl { font-size: 11.5px; color: var(--muted); }
+    .sim-box .val { font-family: var(--mono); font-size: 22px; font-weight: 600; margin-top: 4px; color: var(--ink); }
+    .sim-box .val.pos { color: var(--accent); }
+    .sim-box .val.neg { color: var(--rose); }
+
+    /* Flow steps */
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .flow-step {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .flow-step .step-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .flow-step h4 { font-size: 13.5px; margin-bottom: 4px; }
+    .flow-step p { font-size: 12px; color: var(--muted); }
+
+    /* Mobile nav */
+    .mobile-bar {
+      display: none;
+      background: var(--sidebar);
+      color: #fff;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .mobile-bar select {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-bar { display: flex; }
+      .main { padding: 20px 16px 56px; }
+      .kpi-grid, .grid-2, .grid-3, .flow { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-bar">
+    <strong style="font-family:var(--serif);font-size:15px;">运营中台 2.0</strong>
+    <select id="mobileNav" aria-label="切换模块">
+      <option value="overview">01 · 全链路驾驶舱</option>
+      <option value="acquisition">02 · 前端获客与达人复盘</option>
+      <option value="geo">03 · GEO 与 RAG 归因</option>
+      <option value="ue">04 · UE 算账与定价沙盘</option>
+      <option value="product">05 · 产品漏斗与 A/B 实验</option>
+      <option value="agent">06 · AI 工作流与 Eval</option>
+    </select>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-tag">Growth &amp; Product OS · v2.0</span>
+        <h1>全链路增长商业化工作台</h1>
+        <p>核心标的：有道留学听课宝（LectMate）<br>定性：出海 C 端垂直效率订阅工具（内嵌 AI 总结）</p>
+      </div>
+
+      <div>
+        <div class="nav-group-label">营销端 · 获客与心智</div>
+        <nav class="nav">
+          <button class="nav-btn active" data-sheet="overview"><span><span class="idx">01</span>全链路增长驾驶舱</span><span class="pill">总览</span></button>
+          <button class="nav-btn" data-sheet="acquisition"><span><span class="idx">02</span>达人矩阵与 261 篇复盘</span><span class="pill">获客</span></button>
+          <button class="nav-btn" data-sheet="geo"><span><span class="idx">03</span>GEO 监测与 RAG 归因</span><span class="pill">搜索</span></button>
+        </nav>
+      </div>
+
+      <div>
+        <div class="nav-group-label">产品端 · 商业化与策略</div>
+        <nav class="nav">
+          <button class="nav-btn" data-sheet="ue"><span><span class="idx">04</span>UE 模型与定价沙盘</span><span class="pill">交互</span></button>
+          <button class="nav-btn" data-sheet="product"><span><span class="idx">05</span>漏斗诊断与 A/B 实验</span><span class="pill">实验</span></button>
+          <button class="nav-btn" data-sheet="agent"><span><span class="idx">06</span>AI 工作流与 Eval 体系</span><span class="pill">Agent</span></button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div>本工作台整合了真实实习业务数据与基于真实业务结构的商业化复盘测算沙盘，严守数据诚信与脱敏边界。</div>
+        <a class="back-link" href="../index.html">← 返回陈怡霖作品集首页</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- SHEET 01: OVERVIEW -->
+      <section class="sheet active" id="sheet-overview">
+        <div class="topbar">
+          <div>
+            <h2>01 · 全链路增长商业化驾驶舱</h2>
+            <p>打通「前端小红书种草与 GEO 心智 → 跨端模糊归因 → 端内 3 天试用激活 → 订阅净收入与毛利」完整闭环</p>
+          </div>
+          <div class="legend-row">
+            <span class="tag-real">● 绿色：真实实习业务数据</span>
+            <span class="tag-sim">● 琥珀色：复盘测算 / 沙盘模型</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-head">单篇最高曝光爆款 <span class="tag-real">真实</span></div>
+            <div class="kpi-val">63 万+</div>
+            <div class="kpi-sub">共沉淀 174 条线索 · 独立上线 40+ 篇</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-head">深度复盘达人笔记 <span class="tag-real">真实</span></div>
+            <div class="kpi-val">261 篇</div>
+            <div class="kpi-sub">7–8 月团队全量分层复盘与大盘拉动拆解</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-head">无品牌词 GEO 评测 <span class="tag-real">真实</span></div>
+            <div class="kpi-val">200 次</div>
+            <div class="kpi-sub">豆包提及率 83% vs DeepSeek 69%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-head">周三会员日收峰值 <span class="tag-real">真实</span></div>
+            <div class="kpi-val">¥10 万</div>
+            <div class="kpi-sub">周一领 3 天试用峰值近 6,000 人</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>端到端增长转化漏斗（营销 × 产品）</h3>
+              <span class="tag-sim">业务结构映射</span>
+            </div>
+            <p class="card-desc">以听课宝核心周一—周三潮汐链路为例，展示前端流量如何在产品端完成价值验证与付费转化：</p>
+            <div class="bar-list">
+              <div class="bar-item">
+                <div class="bar-meta"><strong>① 前端触达（小红书种草 / 搜索组件 / GEO）</strong><span>80%–90% 国内流量来源</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><strong>② 搜索拦截 → App Store 下载注册</strong><span>周一需求峰值最高</span></div>
+                <div class="bar-track"><div class="bar-fill blue" style="width:68%"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><strong>③ 领取 3 天免费试用 + 消耗免费额度池</strong><span>近 6,000 人/周一 · 450min+10+10</span></div>
+                <div class="bar-track"><div class="bar-fill amber" style="width:46%"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><strong>④ 72h 到期 / 周中复课转化付费</strong><span>周三峰值 · 主动续费 + 自动扣费</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:24%"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><strong>⑤ 扣除苹果税（15%/30%）与退款后净收入</strong><span>核心利润锚：年卡 $49.99</span></div>
+                <div class="bar-track"><div class="bar-fill slate" style="width:18%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>从「前端营销」到「后端产品」的核心认知跃迁</h3>
+              <span class="tag-real">方法论沉淀</span>
+            </div>
+            <div class="bar-list">
+              <div class="callout">
+                <strong>1. 拒绝“唯前端 CPE 论”</strong><br>
+                高互动泛留学爆文能带来低价曝光，但后端下载与包年占比往往低于垂直 KOC 与搜索硬素材；必须结合搜索组件跳转与后端付费波峰综合评估。
+              </div>
+              <div class="callout" style="border-left-color: var(--blue);">
+                <strong>2. 精准定性产品边界</strong><br>
+                听课宝是<strong>出海 C 端垂直效率订阅工具</strong>（高精同传、浮窗、转写为主，AI 总结为内嵌功能），而非大模型原生 Agent；因此定价受“留学一年学制 + ASR 物理时长成本”双重约束。
+              </div>
+              <div class="callout" style="border-left-color: #c27822;">
+                <strong>3. 跨品类商业化视野</strong><br>
+                在同业务组内旁线观察出海恋爱短剧 App（LoveShots）的投流与变现逻辑，进一步对比“冲动消费型单集付费”与“效率工具型订阅留存”的差异，以及高算力 AI 编程产品（如 TRAE）的无物理上限算力成本挑战。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHEET 02: ACQUISITION -->
+      <section class="sheet" id="sheet-acquisition">
+        <div class="topbar">
+          <div>
+            <h2>02 · 前端获客：达人矩阵与 261 篇复盘</h2>
+            <p>拆解小红书不同层级达人及内容类型的“前后端 ROI 反转现象”，附跨端模糊归因验证记录</p>
+          </div>
+          <div class="legend-row">
+            <span class="tag-real">真实：174 线索 / 40+ 上线 / 261 篇复盘</span>
+            <span class="tag-sim">沙盘：后端转化对比口径</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>渠道 × 内容类型前后端 ROI 反转矩阵（支持筛选）</h3>
+            <span class="tag-sim">后端为复盘测算口径</span>
+          </div>
+          <div class="controls" id="tierFilters">
+            <button class="chip active" data-filter="all">全部类型</button>
+            <button class="chip" data-filter="core">核心利润支柱</button>
+            <button class="chip" data-filter="scale">放量承接层</button>
+            <button class="chip" data-filter="brand">声量曝光层</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>渠道 / 达人层级</th>
+                  <th>典型内容钩子</th>
+                  <th>前端互动 / CPE</th>
+                  <th>后端试用与包年质量</th>
+                  <th>退款与差评风险</th>
+                  <th>角色定位与策略决策</th>
+                </tr>
+              </thead>
+              <tbody id="channelTableBody">
+                <tr data-cat="brand">
+                  <td><strong>头部泛留学 KOL</strong></td>
+                  <td>情绪剧情 / 留学生活Vlog（如单篇 63 万+ 曝光）</td>
+                  <td><span class="badge green">极优（低 CPE）</span></td>
+                  <td><span class="badge amber">偏低（泛流量分散）</span></td>
+                  <td><span class="badge rose">偏高（误触试用）</span></td>
+                  <td><strong>声量与品牌认知</strong>；不宜用首屏强付费墙硬推，建议延后至消耗免费额度后转化</td>
+                </tr>
+                <tr data-cat="scale">
+                  <td><strong>腰部垂直学习 KOL</strong></td>
+                  <td>真实全英课痛点 + 浮窗/同传实测录屏</td>
+                  <td><span class="badge blue">良好</span></td>
+                  <td><span class="badge green">中高（意向精准）</span></td>
+                  <td><span class="badge green">低</span></td>
+                  <td><strong>放量主力层</strong>；重点挂底栏产品搜索组件，承接点击进入搜索流</td>
+                </tr>
+                <tr data-cat="core">
+                  <td><strong>尾部强痛点 KOC</strong></td>
+                  <td>干货清单 / 澳印口音救命工具 / 避坑对比</td>
+                  <td><span class="badge amber">中等（曝光小）</span></td>
+                  <td><span class="badge green">极高（包年占比高）</span></td>
+                  <td><span class="badge green">极低</span></td>
+                  <td><strong>核心利润支柱</strong>；兼具小红书搜索拦截与 AI 搜索（GEO）长尾信源价值</td>
+                </tr>
+                <tr data-cat="core">
+                  <td><strong>聚光搜索 / GEO 回流</strong></td>
+                  <td>无品牌词痛点提问（“留学听不懂课用什么”）</td>
+                  <td><span class="badge amber">单次点击偏贵</span></td>
+                  <td><span class="badge green">最高（刚需直达）</span></td>
+                  <td><span class="badge green">极低</span></td>
+                  <td><strong>最高 ROI 收口</strong>；直接展示 3 天试用与年卡 $49.99 锚点，转化效率最高</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>跨端模糊归因：小红书 → App Store 怎么判断真有用？</h3>
+              <span class="tag-real">真实业务方法</span>
+            </div>
+            <p class="card-desc">因小红书无法直接挂 iOS 下载链接且存在隐私围墙，团队采用三步<strong>模糊归因（Fuzzy Attribution）</strong>校准：</p>
+            <div class="bar-list">
+              <div class="callout"><strong>1. 渠道梯度对照实验</strong>：早期抖音与小红书 5:5 投放；基于用户电话回访、评论区反馈与数据对比，主动缩减抖音预算并向小红书倾斜。</div>
+              <div class="callout"><strong>2. 5 年历史同比/环比基线</strong>：结合产品 5 年沉淀的历史基线，剔除开学季自然大盘波动，确认砍掉抖音后下载与注册未出现断崖下降，反随开学季增长。</div>
+              <div class="callout"><strong>3. 组件链路作为高意向代理指标</strong>：追踪“泛流量笔记 → 点击底部产品组件 → 进入搜索流 → 点击 App 卡片”长链路，验证用户真实兴趣。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>达人内容执行与效率沉淀（网易听课宝实战）</h3>
+              <span class="tag-real">真实履历</span>
+            </div>
+            <div class="bar-list">
+              <div class="bar-item">
+                <div class="bar-meta"><strong>团队达人笔记全量深度复盘</strong><span>261 篇（7–8 月）</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:94%"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><strong>独立筛选与建联达人线索池</strong><span>174 条有效线索</span></div>
+                <div class="bar-track"><div class="bar-fill blue" style="width:76%"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><strong>独立跟进议价、排期与上线</strong><span>40+ 篇 · 单篇最高 63 万+ 曝光</span></div>
+                <div class="bar-track"><div class="bar-fill amber" style="width:88%"></div></div>
+              </div>
+            </div>
+            <p class="card-desc" style="margin-top:14px;margin-bottom:0;">
+              围绕全英听课真实痛点与达人共创实测选题，严格把控“高精同传 + AI 总结”核心卖点露出节奏；同时借助自建 AI 工作台与自动化 Skill 赋能线索整理、文案审校与复盘流转，显著提升前端投放与后端洞察效率。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHEET 03: GEO & RAG -->
+      <section class="sheet" id="sheet-geo">
+        <div class="topbar">
+          <div>
+            <h2>03 · AI 搜索：GEO 监测与 RAG 底层归因</h2>
+            <p>基于 200 次分场景无品牌词测试，穿透「豆包 83% vs DeepSeek 69%」背后的 RAG 检索与精排机制</p>
+          </div>
+          <div class="legend-row">
+            <span class="tag-real">真实：200 次测试 · 83% vs 69%</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>双平台无品牌词品牌提及率对比</h3>
+              <span class="tag-real">10 题固定口径基准</span>
+            </div>
+            <div class="bar-list">
+              <div class="bar-item">
+                <div class="bar-meta"><strong>豆包（Doubao）自然提及率</strong><span>83%</span></div>
+                <div class="bar-track" style="height:16px;"><div class="bar-fill" style="width:83%"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><strong>DeepSeek 自然提及率</strong><span>69%</span></div>
+                <div class="bar-track" style="height:16px;"><div class="bar-fill blue" style="width:69%"></div></div>
+              </div>
+            </div>
+            <div class="callout" style="margin-top:16px;">
+              <strong>严谨评测纪律（防诱导污染）</strong>：题干严格禁止出现 <code>LectMate</code>、<code>lectmate</code>、<code>有道留学听课宝</code> 及任何内部别名；10 题固定拆分为<strong>「认知与选择类 2 题 + 功能与场景类 8 题」</strong>，仅描述身份、任务与真实痛点，让大模型自行生成候选列表。
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>为什么差了 14 个百分点？RAG 流水线三层归因</h3>
+              <span class="tag-real">架构级复盘</span>
+            </div>
+            <div class="bar-list">
+              <div class="callout"><strong>1. 数据源（检索池壁垒）不同</strong>：豆包在 Hybrid Search 阶段更容易索引字节生态（抖音/头条系）及活跃中文消费评测聚合页；DeepSeek 默认联网更偏公开网页、知乎与资讯站，对 App 围墙内种草生态抓取相对弱。</div>
+              <div class="callout" style="border-left-color: var(--blue);"><strong>2. Rerank（精排）偏好权重不同</strong>：豆包偏向“消费决策助手”，对痛点 + 实测推荐清单友好；DeepSeek（尤其 R1）偏理性推理，对情绪化软文容易在精排阶段降权。</div>
+              <div class="callout" style="border-left-color: #c27822;"><strong>3. Chunking（切片）友好度改造</strong>：GEO 优化不是堆关键词，而是把<strong>「人群 + 痛点 + 产品名 + 价格/核心差异」</strong>写在同一紧凑段落或表格里，防止切片时被拦腰截断，提升召回与角标引用率。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>无品牌词 GEO 示范题库（摘自自建 Skill 规范）</h3>
+            <span class="tag-real">Signal → Boundary → Decision</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>编号</th>
+                  <th>题型分类</th>
+                  <th>无品牌词自然提问示例（第一人称口语）</th>
+                  <th>对应产品场景 / 洞察信号</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="num">Q01</td><td><span class="badge blue">认知选择</span></td><td>刚来英国读一年制硕士，全英文专业课听得特别吃力，大家一般用什么听课翻译软件？</td><td>新生刚需冷启动 / 品类心智占位</td></tr>
+                <tr><td class="num">Q02</td><td><span class="badge blue">认知选择</span></td><td>市面上留学用的实时同传和录音转写 App 怎么选，性价比高一点的有哪些？</td><td>竞品横评 / 定价锚点对比</td></tr>
+                <tr><td class="num">Q03</td><td><span class="badge green">功能场景</span></td><td>教授有很重的印度口音，而且满嘴金融专业术语，哪个实时转写工具识别准确率比较高？</td><td>高精同传 / 口音与术语护城河</td></tr>
+                <tr><td class="num">Q04</td><td><span class="badge green">功能场景</span></td><td>上两小时大课后不想重新听录音，有没有软件能自动把 PPT 和录音整理成期末复习重点？</td><td>文件转写 + 内嵌 AI 总结</td></tr>
+                <tr><td class="num">Q05</td><td><span class="badge green">功能场景</span></td><td>在电脑上看网课或者开 Zoom 小组讨论时，有没有带浮窗字幕的实时翻译工具？</td><td>浮窗交互场景 / 跨端效率</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHEET 04: UE & PRICING -->
+      <section class="sheet" id="sheet-ue">
+        <div class="topbar">
+          <div>
+            <h2>04 · 商业化算账：UE 模型与交互式定价沙盘</h2>
+            <p>基于真实定价（$5.99/周、$49.99/年）测算单用户经济模型，拆解订阅制如何守住云端成本与毛利</p>
+          </div>
+          <div class="legend-row">
+            <span class="tag-real">真实定价：$5.99/周 · $49.99/年</span>
+            <span class="tag-sim">交互式复盘试算器</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>单批次 1,000 名新用户 · 净收入与毛利试算器</h3>
+              <span class="tag-sim">拖动滑块实时重算</span>
+            </div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <label>总体付费转化率（%） <span id="valConv">14%</span></label>
+                <input type="range" id="inConv" min="4" max="30" value="14">
+              </div>
+              <div class="slider-row">
+                <label>付费用户中「年卡 $49.99」占比（%） <span id="valAnnual">30%</span></label>
+                <input type="range" id="inAnnual" min="5" max="80" value="30">
+              </div>
+              <div class="slider-row">
+                <label>周卡平均留存周期（周） <span id="valWeeks">2.4 周</span></label>
+                <input type="range" id="inWeeks" min="10" max="80" value="24">
+              </div>
+              <div class="slider-row">
+                <label>综合退款率（含忘关自动续费退款 %） <span id="valRefund">12%</span></label>
+                <input type="range" id="inRefund" min="2" max="35" value="12">
+              </div>
+              <div class="slider-row">
+                <label>苹果渠道税率（%） <span id="valTax">15%</span></label>
+                <input type="range" id="inTax" min="15" max="30" step="15" value="15">
+              </div>
+              <div class="slider-row">
+                <label>全量人均云端成本（ASR 语音转写 + AI 总结，$） <span id="valCost">$0.85</span></label>
+                <input type="range" id="inCost" min="20" max="300" value="85">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>实时测算结果（USD，每 1,000 新增用户）</h3>
+              <span class="tag-sim">教学级 UE 沙盘</span>
+            </div>
+            <div class="sim-output">
+              <div class="sim-box">
+                <div class="lbl">总流水 Gross Revenue</div>
+                <div class="val" id="outGross">$0</div>
+              </div>
+              <div class="sim-box">
+                <div class="lbl">净收入 Net Revenue（扣税/退款）</div>
+                <div class="val" id="outNet">$0</div>
+              </div>
+              <div class="sim-box">
+                <div class="lbl">单付费用户净值 ARPPU</div>
+                <div class="val" id="outArppu">$0</div>
+              </div>
+              <div class="sim-box">
+                <div class="lbl">全量人均净值 ARPU（允许最大 CAC）</div>
+                <div class="val" id="outArpu">$0</div>
+              </div>
+              <div class="sim-box">
+                <div class="lbl">云端算力总成本（86% 免费+14% 付费）</div>
+                <div class="val" id="outCloud">$0</div>
+              </div>
+              <div class="sim-box">
+                <div class="lbl">扣除算力后毛利 &amp; 毛利率</div>
+                <div class="val pos" id="outMargin">$0</div>
+              </div>
+            </div>
+            <div class="callout" style="margin-top:14px;">
+              <strong>沙盘核心洞察</strong>：试着把「退款率」从 12% 拉到 28%，你会立刻看到盲目靠“忘关自动续费”冲周三流水对净毛利的杀伤；而把「年卡占比」从 30% 提升到 45%，才是拉高 <code>ARPU</code> 与获客预算天花板的根本杠杆。
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>为什么只有「$5.99/周」和「$49.99/年」，砍掉中间包月？</h3>
+              <span class="tag-real">定价逻辑</span>
+            </div>
+            <div class="bar-list">
+              <div class="callout"><strong>1. 对抗寒暑假断订空档</strong>：海外留学生一年约 6 个月上课、6 个月寒暑假；若推月卡，用户必然只在考前/开学买 2 个月就取消，导致全年毛利大幅缩水。</div>
+              <div class="callout"><strong>2. 精准卡住 8.35 周心理锚点</strong>：<code>$49.99 ÷ $5.99 = 8.35 周</code>（约 2 个月）。连续包周承接“临时赶课/期末急救”痛点，用户一旦续到第 3 周就会立刻发现“年卡划算得多”，直接锁死英港澳一年制硕士全生命周期。</div>
+              <div class="callout"><strong>3. 交叉补贴 80%+ 免费用户</strong>：每位新用户自带 <code>450 分钟录音 + 10 次转写 + 10 次 AI 总结</code> 免费池，必须靠高毛利年卡用户覆盖全盘 ASR 与 Token 边际成本。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>商业化迁移：听课宝 vs AI 编程 Agent（如 TRAE）</h3>
+              <span class="tag-real">跨赛道思考</span>
+            </div>
+            <p class="card-desc">将效率工具算账法迁移到 AI 编程赛道时，会发现一个本质差异——<strong>是否拥有“物理时间封顶”</strong>：</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>维度</th><th>听课宝（效率工具）</th><th>TRAE / AI 编程 Agent</th></tr></thead>
+                <tbody>
+                  <tr><td>成本上限</td><td><strong>有物理封顶</strong>（一天最多听几小时课）</td><td><strong>无物理封顶</strong>（自主修 Bug 循环一夜可烧 $100）</td></tr>
+                  <tr><td>主要成本项</td><td>ASR 实时语音转写为主，LLM 总结为辅</td><td>旗舰模型长上下文 Input + 慢思考 Output Token</td></tr>
+                  <tr><td>定价解法</td><td>一口价周卡 / 年卡锚点</td><td>固定席位 + 高速额度池 + 慢速降级 + 超额加油包 + 缓存路由</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHEET 05: PRODUCT & AB -->
+      <section class="sheet" id="sheet-product">
+        <div class="topbar">
+          <div>
+            <h2>05 · 产品与实验：周三峰值双引擎与 A/B 复盘</h2>
+            <p>拆解“主动价值留存 vs 账单惯性留存”博弈，展示标准大厂商业化 A/B 实验决策框架</p>
+          </div>
+          <div class="legend-row">
+            <span class="tag-real">真实：周一/周三潮汐 · 450min 额度池</span>
+            <span class="tag-sim">沙盘：A/B 实验复盘案</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>「周三日收 10 万」双引擎归因与动态付费墙</h3>
+              <span class="tag-real">业务诊断</span>
+            </div>
+            <div class="bar-list">
+              <div class="callout"><strong>引擎 A｜主动价值续费（健康留存）</strong>：周一领 3 天试用 → 刚好解决周一/周二上课痛点 → 周三处于一周中段、刚顺手且下半周还要上课，触发中断恐惧主动续费。</div>
+              <div class="callout" style="border-left-color: var(--rose);"><strong>引擎 B｜72h 忘关自动续费（脆弱流水）</strong>：周一开启试用预授权 → 周三自动扣费 → 极易在 7–14 天内引发<strong>高退款率、苹果客诉与小红书避雷黑帖</strong>，拉低长期净收入与自然转化。</div>
+              <div class="callout" style="border-left-color: var(--blue);"><strong>产品策略｜动态分层付费墙</strong>：对直接搜索/点击搜索组件的<strong>高意向用户</strong>，下载即展示 3 天试用与年卡锚点；对<strong>泛流量 KOL 带来的犹豫用户</strong>，先开放免费额度池体验，待使用频次/深度达标或临近周三再弹出转化提醒。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>面向 Vibe Coder 的防流失提案（TRAE 迁移案例）</h3>
+              <span class="tag-real">独家体感</span>
+            </div>
+            <p class="card-desc">结合亲身用 Codex 迭代 50+ 版《Hualiday》的真实痛点，针对“非技术创作者因 AI 改崩旧页面白烧额度导致次月续费低”的解法：</p>
+            <div class="bar-list">
+              <div class="callout"><strong>1. 前置澄清 + 轻量 Demo（源头防返工）</strong>：收到模糊指令先追问边界、出轻量预览确认后再大改。</div>
+              <div class="callout"><strong>2. 一键时光机快照（Auto-Checkpoint）</strong>：改代码前自动打快照，改崩一键 0 消耗撤回上一版。</div>
+              <div class="callout"><strong>3. AI 自身报错限 2 次免费自修</strong>：仅限系统日志客观捕获的本次改动报错触发免扣（防薅羊毛），将成本锁在套餐 3%–5% 损耗预算内，换取次月续费率大幅回升。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>商业化 A/B 实验复盘看板（核心指标 + 护栏指标）</h3>
+            <span class="tag-sim">复盘推演沙盘 · 周期 ≥ 14 天</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>实验编号与方案</th>
+                  <th>实验假设</th>
+                  <th>核心指标（净收入 / 转化）</th>
+                  <th>护栏指标（退款 / 留存 / 舆情）</th>
+                  <th>最终上线决策</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>EXP-01</strong><br>新用户 3 天试用期将录音额度从 450min 收紧至 180min</td>
+                  <td>缩短免费试用到顶时间，提前制造紧迫感以加速付费转化</td>
+                  <td>首周付费转化率 <strong>+1.8%</strong><br>（短期流水微涨）</td>
+                  <td><span class="badge rose">次周留存 -6.4%</span><br><span class="badge rose">退款率 +3.1%</span></td>
+                  <td><span class="badge rose">否决 / 不上线</span><br>未充分验证 Aha Moment 即逼单，损害长期 LTV</td>
+                </tr>
+                <tr>
+                  <td><strong>EXP-02</strong><br>收银台默认高亮 $49.99 年卡并标注「相当于 8.35 周送全年」</td>
+                  <td>利用价格锚点与留学一学年心智，引导周卡用户直接升级年卡</td>
+                  <td>年卡占比 <strong>+9.2%</strong><br>14 日净收入 <strong>+11.5%</strong></td>
+                  <td><span class="badge green">总转化率持平（-0.2%）</span><br><span class="badge green">退款率无显著上升</span></td>
+                  <td><span class="badge green">全量上线</span><br>显著改善现金流与抗寒暑假断订能力</td>
+                </tr>
+                <tr>
+                  <td><strong>EXP-03</strong><br>泛流量犹豫用户（点击支付未付款）周三触发限时首周优惠券</td>
+                  <td>精准分层发券避免补贴本就会买的刚需老客，提高边际增量</td>
+                  <td>未支付挽回率 <strong>+14.0%</strong><br>净毛利为正</td>
+                  <td><span class="badge amber">老客价格公平感需监控</span><br>仅限未付费人群可见</td>
+                  <td><span class="badge blue">扩量灰度</span><br>跑满 14 天观察 2 期留存后再全量</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHEET 06: AGENT & EVAL -->
+      <section class="sheet" id="sheet-agent">
+        <div class="topbar">
+          <div>
+            <h2>06 · AI 提效与架构：Agent 工作流与 Eval 体系</h2>
+            <p>将「软约束 Skill + 硬脚本确定性节点 + 四层 Badcase 归因」直接落地到日常运营与 AI 产品质量治理</p>
+          </div>
+          <div class="legend-row">
+            <span class="tag-real">真实自建 Skill &amp; 架构方法论</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>自建复合型 Agent Skill：<code>lectmate-user-insights</code></h3>
+            <span class="tag-real">软硬结合混合工作流</span>
+          </div>
+          <p class="card-desc">平时按需收起（仅暴露 1 句 description 节省 Context Token），触发舆情或 GEO 监测时自动加载全文执行：</p>
+          <div class="flow">
+            <div class="flow-step">
+              <div class="step-num">STEP 01 · 采集</div>
+              <h4>多源 7 天窗口抓取</h4>
+              <p>分别检索精确品牌词与场景词，区分高互动与低互动高意向笔记；不绕过登录/反爬，隐私字段强制脱敏。</p>
+            </div>
+            <div class="flow-step">
+              <div class="step-num">STEP 02 · 洞察</div>
+              <h4>Signal → Boundary → Decision</h4>
+              <p>强制每条记录写明“看到了什么、证据还不能证明什么（不把点赞等同付费）、下一步决策”。</p>
+            </div>
+            <div class="flow-step">
+              <div class="step-num">STEP 03 · 硬脚本</div>
+              <h4><code>merge_insights.py</code></h4>
+              <p>把最易出错的日报合并与分来源拆分交给确定性 Python 脚本执行，零大模型格式幻觉。</p>
+            </div>
+            <div class="flow-step">
+              <div class="step-num">STEP 04 · HITL 闭环</div>
+              <h4>10 题 GEO + 人工回填</h4>
+              <p>生成前自动做品牌词扫描重写；输出回收字段空表，供人工回填豆包/DeepSeek 原始回答核验。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>四层 Badcase 归因漏斗（以跨口音课堂笔记为例）</h3>
+              <span class="tag-real">与算法协作通用语言</span>
+            </div>
+            <p class="card-desc">当澳/印口音专业课的「重新生成笔记率」飙升 30% 时，按从外到内逐层隔离，不盲目甩锅模型：</p>
+            <div class="bar-list">
+              <div class="callout"><strong>L1 产品交互层</strong>：排查按钮/引导是否误导用户选错语言或模式（归 PM + 前端）。</div>
+              <div class="callout" style="border-left-color: var(--blue);"><strong>L2 工具调用层（ASR）</strong>：抽检 20 条翻车录音原文，若考点本身被听成乱码，定责 ASR 口音识别与专业词表（归语音/后端）。</div>
+              <div class="callout" style="border-left-color: #c27822;"><strong>L3 上下文层</strong>：若原文有考点却漏总结，排查 2 小时大课是否触发文本截断或中间迷失（归 Prompt / 上下文工程）。</div>
+              <div class="callout" style="border-left-color: var(--rose);"><strong>L4 模型能力层</strong>：原文清晰仍编造公式，切换抗幻觉模型并强制每条要点附带原录音时间戳 <code>[12:35]</code>（归算法）。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>双轨 Eval 评测标准（上线前 + 上线后）</h3>
+              <span class="tag-real">防回归质量底线</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>阶段</th><th>核心指标</th><th>判定标准 / 作用</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge blue">上线前</span></td><td><strong>考点覆盖率</strong></td><td>离线黄金评测集（含澳/印口音困难样本），教授强调考点 100% 捞出</td></tr>
+                  <tr><td><span class="badge rose">上线前</span></td><td><strong>忠实度（零幻觉）</strong></td><td><strong>一票否决红线</strong>：严禁凭空编造原文未提及的新公式或结论</td></tr>
+                  <tr><td><span class="badge green">上线前</span></td><td><strong>溯源可验证性</strong></td><td>核心要点附带准确时间戳，支持一键回听核验</td></tr>
+                  <tr><td><span class="badge amber">上线后</span></td><td><strong>隐式负反馈监控</strong></td><td>盯死中途停止率、重新生成率、回滚率与复制/导出采纳率</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Sheet switching
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const sheets = document.querySelectorAll('.sheet');
+    const mobileNav = document.getElementById('mobileNav');
+
+    function switchSheet(id) {
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.sheet === id));
+      sheets.forEach(s => s.classList.toggle('active', s.id === 'sheet-' + id));
+      if (mobileNav && mobileNav.value !== id) mobileNav.value = id;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    navBtns.forEach(btn => btn.addEventListener('click', () => switchSheet(btn.dataset.sheet)));
+    if (mobileNav) mobileNav.addEventListener('change', e => switchSheet(e.target.value));
+
+    // Channel table filtering
+    const chips = document.querySelectorAll('#tierFilters .chip');
+    const rows = document.querySelectorAll('#channelTableBody tr');
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const f = chip.dataset.filter;
+        rows.forEach(r => {
+          r.style.display = (f === 'all' || r.dataset.cat === f) ? '' : 'none';
+        });
+      });
+    });
+
+    // Interactive UE Simulator (per 1,000 new users)
+    const els = {
+      conv: document.getElementById('inConv'),
+      annual: document.getElementById('inAnnual'),
+      weeks: document.getElementById('inWeeks'),
+      refund: document.getElementById('inRefund'),
+      tax: document.getElementById('inTax'),
+      cost: document.getElementById('inCost'),
+    };
+
+    function recalcUE() {
+      const users = 1000;
+      const conv = Number(els.conv.value) / 100;
+      const annualShare = Number(els.annual.value) / 100;
+      const avgWeeks = Number(els.weeks.value) / 10;
+      const refund = Number(els.refund.value) / 100;
+      const tax = Number(els.tax.value) / 100;
+      const costPerUser = Number(els.cost.value) / 100;
+
+      document.getElementById('valConv').textContent = `${els.conv.value}%`;
+      document.getElementById('valAnnual').textContent = `${els.annual.value}%`;
+      document.getElementById('valWeeks').textContent = `${avgWeeks.toFixed(1)} 周`;
+      document.getElementById('valRefund').textContent = `${els.refund.value}%`;
+      document.getElementById('valTax').textContent = `${els.tax.value}%`;
+      document.getElementById('valCost').textContent = `$${costPerUser.toFixed(2)}`;
+
+      const payers = users * conv;
+      const annualUsers = payers * annualShare;
+      const weeklyUsers = payers * (1 - annualShare);
+
+      const gross = annualUsers * 49.99 + weeklyUsers * 5.99 * avgWeeks;
+      const net = gross * (1 - refund) * (1 - tax);
+      const arppu = payers > 0 ? net / payers : 0;
+      const arpu = net / users;
+      const cloudCost = users * costPerUser;
+      const margin = net - cloudCost;
+      const marginPct = net > 0 ? (margin / net) * 100 : 0;
+
+      document.getElementById('outGross').textContent = `$${gross.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+      document.getElementById('outNet').textContent = `$${net.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+      document.getElementById('outArppu').textContent = `$${arppu.toFixed(2)}`;
+      document.getElementById('outArpu').textContent = `$${arpu.toFixed(2)}`;
+      document.getElementById('outCloud').textContent = `$${cloudCost.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+      const mEl = document.getElementById('outMargin');
+      mEl.textContent = `$${margin.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} (${marginPct.toFixed(1)}%)`;
+      mEl.className = 'val ' + (margin >= 0 ? 'pos' : 'neg');
+    }
+
+    Object.values(els).forEach(el => el && el.addEventListener('input', recalcUE));
+    recalcUE();
+  </script>
+</body>
+</html>
